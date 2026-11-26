@@ -17,7 +17,7 @@ export class RateLimitError extends GitHubError {
   }
 }
 
-const DEFAULT_RETRY_MS = 60_000;
+const SECONDARY_LIMIT_WAIT_MS = 60_000;
 
 function isRateLimited(response, body) {
   if (response.status === 429) return true;
@@ -29,13 +29,17 @@ function isRateLimited(response, body) {
   );
 }
 
-function retryDelayMs(response, now) {
+function retryDelayMs(response, now, attempt) {
   const retryAfter = Number(response.headers.get('retry-after'));
   if (retryAfter > 0) return retryAfter * 1000;
   const reset = Number(response.headers.get('x-ratelimit-reset'));
-  // One extra second so the retry lands after the window has reset.
-  if (reset > 0) return Math.max(reset * 1000 - now + 1000, 1000);
-  return DEFAULT_RETRY_MS;
+  if (response.headers.get('x-ratelimit-remaining') === '0' && reset > 0) {
+    // One extra second so the retry lands after the window has reset.
+    return Math.max(reset * 1000 - now + 1000, 1000);
+  }
+  // A secondary (abuse) limit: quota is left and no reset time applies. GitHub asks for
+  // at least a minute, longer on each repeat; retrying sooner extends the block.
+  return SECONDARY_LIMIT_WAIT_MS * 2 ** attempt;
 }
 
 export class GitHubClient {
@@ -44,6 +48,7 @@ export class GitHubClient {
    * @param {string} [options.token] personal access token; raises the search limit from 10 to 30 requests a minute
    * @param {boolean} [options.waitOnRateLimit] sleep and retry instead of throwing RateLimitError
    * @param {number} [options.maxWaitMs] longest single wait accepted when waitOnRateLimit is set
+   * @param {number} [options.minIntervalMs] shortest gap between requests; bursts trip GitHub's secondary limit
    * @param {(waitMs: number) => void} [options.onWait]
    */
   constructor({
@@ -53,6 +58,7 @@ export class GitHubClient {
     waitOnRateLimit = false,
     maxWaitMs = 5 * 60_000,
     maxRetries = 5,
+    minIntervalMs = 0,
     onWait,
     fetch: fetchImpl = (...args) => globalThis.fetch(...args),
     sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
@@ -64,6 +70,8 @@ export class GitHubClient {
     this.waitOnRateLimit = waitOnRateLimit;
     this.maxWaitMs = maxWaitMs;
     this.maxRetries = maxRetries;
+    this.minIntervalMs = minIntervalMs;
+    this.lastRequestAt = -Infinity;
     this.onWait = onWait;
     this.fetch = fetchImpl;
     this.sleep = sleep;
@@ -83,6 +91,10 @@ export class GitHubClient {
     if (this.userAgent) headers['User-Agent'] = this.userAgent;
 
     for (let attempt = 0; ; attempt++) {
+      const gap = this.lastRequestAt + this.minIntervalMs - this.now();
+      if (gap > 0) await this.sleep(gap);
+      this.lastRequestAt = this.now();
+
       this.requestCount++;
       const response = await this.fetch(url.toString(), { headers });
       const body = await response.json().catch(() => null);
@@ -98,7 +110,7 @@ export class GitHubClient {
 
       const detail = body?.message ?? response.statusText ?? 'request failed';
       if (isRateLimited(response, body)) {
-        const retryAfterMs = retryDelayMs(response, this.now());
+        const retryAfterMs = retryDelayMs(response, this.now(), attempt);
         if (this.waitOnRateLimit && attempt < this.maxRetries && retryAfterMs <= this.maxWaitMs) {
           this.onWait?.(retryAfterMs);
           await this.sleep(retryAfterMs);

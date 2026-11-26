@@ -155,6 +155,8 @@ async function issues(values, positionals, { client, stdout }) {
 async function collect(values, positionals, { client, stdout, stderr }) {
   const max = wholeNumber(values, 'max', 1000);
   client.waitOnRateLimit = true;
+  // Just under GitHub's search limit (30 a minute with a token, 10 without), spread evenly.
+  client.minIntervalMs = client.token ? 2100 : 6100;
   client.onWait = (waitMs) => stderr.write(`Rate limit reached, waiting ${Math.ceil(waitMs / 1000)}s…\n`);
 
   const { repos, truncated } = await collectRepos(client, repoOptions(values, positionals), {
