@@ -2,6 +2,7 @@
   "name": "open-source-finder",
   "version": "0.1.0",
   "description": "Find open-source projects on GitHub, and issues in them you can work on.",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "osp": "bin/osp.js"

@@ -93,3 +93,7 @@ The tests use Node's built-in test runner and never call GitHub.
 | `index.html`, `web/` | The web page |
 
 `src/query.js`, `github.js`, `search.js`, `collect.js` and `format.js` run unchanged in Node and in the browser.
+
+## License
+
+[MIT](LICENSE)
