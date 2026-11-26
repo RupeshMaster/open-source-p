@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Open Source Finder</title>
+    <meta name="description" content="Find open-source projects on GitHub, and issues in them you can work on.">
+    <link rel="stylesheet" href="web/style.css">
+  </head>
+  <body>
+    <header class="page-header">
+      <h1>Open Source Finder</h1>
+      <p>Find open-source projects on GitHub, and issues in them you can work on.</p>
+    </header>
+
+    <main>
+      <form id="search-form" class="filters" autocomplete="off">
+        <label class="field wide">
+          <span>Keywords</span>
+          <input name="q" type="search" placeholder="e.g. static site generator">
+        </label>
+        <label class="field">
+          <span>Language</span>
+          <input name="language" list="languages" placeholder="Any">
+        </label>
+        <label class="field">
+          <span>Topics</span>
+          <input name="topics" placeholder="e.g. cli, machine-learning">
+        </label>
+        <label class="field">
+          <span>License</span>
+          <select name="license">
+            <option value="">Any open-source license</option>
+            <option value="mit">MIT</option>
+            <option value="apache-2.0">Apache 2.0</option>
+            <option value="gpl-3.0">GPL 3.0</option>
+            <option value="gpl-2.0">GPL 2.0</option>
+            <option value="agpl-3.0">AGPL 3.0</option>
+            <option value="lgpl-3.0">LGPL 3.0</option>
+            <option value="bsd-3-clause">BSD 3-Clause</option>
+            <option value="bsd-2-clause">BSD 2-Clause</option>
+            <option value="mpl-2.0">MPL 2.0</option>
+            <option value="unlicense">Unlicense</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Minimum stars</span>
+          <input name="minStars" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+        </label>
+        <label class="field">
+          <span>Active within</span>
+          <select name="pushed">
+            <option value="">Any time</option>
+            <option value="7">Last week</option>
+            <option value="30">Last month</option>
+            <option value="90">Last 3 months</option>
+            <option value="365">Last year</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Sort by</span>
+          <select name="sort">
+            <option value="stars">Most stars</option>
+            <option value="best-match">Best match</option>
+            <option value="updated">Recently updated</option>
+            <option value="forks">Most forks</option>
+            <option value="help-wanted-issues">Most help-wanted issues</option>
+          </select>
+        </label>
+        <div class="checks wide">
+          <label><input name="gfi" type="checkbox"> Has good first issues</label>
+          <label><input name="helpWanted" type="checkbox"> Has help-wanted issues</label>
+          <button type="submit">Search</button>
+        </div>
+      </form>
+
+      <details class="token-box">
+        <summary>Searching a lot? Add a GitHub token</summary>
+        <p>
+          GitHub allows 10 searches a minute without a token and 30 with one. A
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a>
+          with no extra permissions is enough. It is kept in this browser only and sent only to api.github.com.
+        </p>
+        <label class="field">
+          <span>Token</span>
+          <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+        </label>
+      </details>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <ol id="results" class="results"></ol>
+      <button id="load-more" class="load-more" type="button" hidden>Load more</button>
+    </main>
+
+    <datalist id="languages">
+      <option value="JavaScript"></option>
+      <option value="TypeScript"></option>
+      <option value="Python"></option>
+      <option value="Go"></option>
+      <option value="Rust"></option>
+      <option value="Java"></option>
+      <option value="Kotlin"></option>
+      <option value="Swift"></option>
+      <option value="C"></option>
+      <option value="C++"></option>
+      <option value="C#"></option>
+      <option value="PHP"></option>
+      <option value="Ruby"></option>
+      <option value="Dart"></option>
+      <option value="Elixir"></option>
+      <option value="Scala"></option>
+      <option value="Shell"></option>
+      <option value="HTML"></option>
+      <option value="CSS"></option>
+      <option value="Jupyter Notebook"></option>
+    </datalist>
+
+    <script type="module" src="web/app.js"></script>
+  </body>
+</html>

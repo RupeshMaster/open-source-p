@@ -1,0 +1,27 @@
+{
+  "name": "open-source-finder",
+  "version": "0.1.0",
+  "description": "Find open-source projects on GitHub, and issues in them you can work on.",
+  "type": "module",
+  "bin": {
+    "osp": "bin/osp.js"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "web": "node bin/osp.js web"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RupeshMaster/open-source-p.git"
+  },
+  "keywords": [
+    "github",
+    "open-source",
+    "good-first-issue",
+    "search",
+    "cli"
+  ]
+}
